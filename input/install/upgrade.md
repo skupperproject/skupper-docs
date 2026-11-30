@@ -48,22 +48,10 @@ Currently, `skupper system uninstall` protects active sites by refusing to run i
 
 **Procedure**
 
-1. Stop and remove the controller container. The container is named `<user>-skupper-controller`.
-	
-    **Podman**
-    ```
-	podman rm -f <user>-skupper-controller
-	```
-    **Docker**
-    ```
-	docker rm -f <user>-skupper-controller
-	```
-	*Note: Replace `<user>` with the specific username under which Skupper is running.*
-
-2. Re-install the controller.
+1. Re-install the controller.
     Run the install command to recreate the controller using the new CLI version.
-	```
-	skupper system install
+	```bash
+	skupper system install --upgrade
 	```
 
-3. Verify the controller is recreated with the updated version.
+2. Verify the controller is recreated with the updated version.
