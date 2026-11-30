@@ -84,8 +84,15 @@ skupper site create docker-site -p docker -n docker-ns
    skupper system install --reload-type auto
    ```
    With this feature enabled, you can create sites, links, connectors and listeners without needing a system reload to apply your configuration.
-   
-   **Note:** When the dynamic system controller is enabled, the `skupper system start`, `skupper system reload`, and `skupper system stop` commands are not needed as configuration changes are automatically applied. Any sites you create are not automatically restarted when the host is restarted.  Use this feature for development environments and not for production environments
+
+   When `--reload-type auto` is used, a `skupper-site-service-enabler.service` systemd unit is also installed. This service monitors Skupper namespace directories and automatically enables, starts, and restarts site services when changes are detected. The enabler service is removed when you run `skupper system uninstall`.
+
+   For rootless (non-root) installations, the enabler runs as a user systemd service. To ensure it starts on boot and persists across logouts, enable lingering for your user:
+   ```bash
+   loginctl enable-linger <username>
+   ```
+
+   **Note:** When the dynamic system controller is enabled, the `skupper system start`, `skupper system reload`, and `skupper system stop` commands are not needed as configuration changes are automatically applied.
 
 3. Create a site:
 
@@ -164,7 +171,12 @@ To support this, Skupper allows you create a bundle as a `.tar.gz` archive or a 
    skupper system install
    ```
    With this feature enabled, you can create sites, links, connectors and listeners without needing a system reload to apply your configuration.
-   
+
+   When `--reload-type auto` is used, a `skupper-site-service-enabler.service` systemd unit is also installed. This service monitors Skupper namespace directories and automatically enables, starts, and restarts site services when changes are detected. For rootless installations, enable lingering so the service persists across logouts:
+   ```bash
+   loginctl enable-linger <username>
+   ```
+
    **Note:** When the dynamic system controller is enabled, the `skupper system start`, `skupper system reload`, and `skupper system stop` commands are not needed as configuration changes are automatically applied.
 
 3. Create a site:
