@@ -223,8 +223,50 @@ This procedure applies to both Kubernetes and local system sites.
 
 - [Checking sites](#checking-sites)
 - [Checking links](#checking-links)
+- [Check certificate expiry](#debug-cert-expiry)
 - [Inspect and clean up stale TCP connections](#debug-connections)
 - [Troubleshooting the Dynamic System Controller](#dynamic-system-controller)
+
+<a id="debug-cert-expiry"></a>
+## Check certificate expiry
+<!--PROCEDURE-->
+
+Use `skupper debug cert-inspect` to decode and display X.509 certificates managed by Skupper, including their validity periods, so you can identify expired or soon-to-expire certificates before they cause connection failures.
+
+**Procedure**
+
+1. List all certificates in the namespace with their validity periods:
+
+   ```bash
+   skupper debug cert-inspect
+   ```
+
+   Review the `Not Before` and `Not After` fields in the output to find certificates that have expired or are close to expiry.
+
+2. Inspect a specific certificate by name for full details:
+
+   ```bash
+   skupper debug cert-inspect skupper-local-server
+   ```
+
+   The output includes the subject, issuer, SANs, and validity period.
+
+3. To inspect a certificate file directly (for example, from a `skupper debug dump` archive):
+
+   ```bash
+   skupper debug cert-inspect --file /path/to/tls.crt
+   ```
+
+4. To get the output in a structured format for scripting:
+
+   ```bash
+   skupper debug cert-inspect -o yaml
+   skupper debug cert-inspect skupper-local-server -o json
+   ```
+
+**Additional resources**
+
+- [Creating a Skupper debug tar file](#debug-dump)
 
 <a id="debug-connections"></a>
 ## Inspect and clean up stale TCP connections
