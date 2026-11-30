@@ -14,7 +14,7 @@ You may notice resources that contain labels prefixed with `internal.skupper.io/
 > There is one exception to this advice, the `internal.skupper.io/listener` label is explicitly supported for use within label templates to allow you to target specific listener services.
 
 
-The controller watches these ConfigMaps dynamically: adding, updating, or deleting a label template takes effect on existing Skupper resources without restarting anything.
+The controller watches these ConfigMaps dynamically: adding, updating, or deleting a label template takes effect on existing Skupper resources without restarting anything, unless the template propagates labels into Deployment pod templates using `includePods: "true"`, which can trigger a rolling update of the affected pods.
 
 
 
@@ -163,6 +163,30 @@ Use optional fields in the ConfigMap's `data` section to apply labels and annota
 
    This applies labels only to Service resources that match the label selector.
 
+<a id="kube-label-template-pods"></a>
+## Propagate labels to pod templates
+<!--PROCEDURE-->
+
+By default, label templates apply to Deployment metadata but not to the pod template within the Deployment, so running pods are unaffected.
+To also label the pods managed by a Skupper Deployment, set `includePods: "true"` in the `data` section:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pod-labels
+  labels:
+    skupper.io/label-template: "true"
+    monitoring.acme.com/scrape: "true"
+data:
+  includePods: "true"
+```
+
+Because Kubernetes considers a pod template change a Deployment update, adding or modifying a template with `includePods: "true"` can trigger a rolling update of the affected pods.
+
+> **NOTE:**
+> `includePods: "true"` only affects `Deployment` resources. It has no effect on Services, ConfigMaps, Secrets, or other resource types.
+
 <a id="kube-excluding-keys"></a>
 ## Exclude specific keys from propagation
 <!--PROCEDURE-->
@@ -243,6 +267,7 @@ The following Skupper-managed Kubernetes resources receive propagated labels and
 | `name` | string | Filter by exact resource name |
 | `labelSelector` | string | Filter by existing labels using [Kubernetes label selector syntax](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/#label-selectors) |
 | `exclude` | string | Comma-separated list of label/annotation keys to exclude from propagation |
+| `includePods` | string | Set to `"true"` to also propagate labels and annotations into the pod template of Skupper Deployments; can trigger a rolling update |
 
 All filters must match simultaneously (logical AND).
 
