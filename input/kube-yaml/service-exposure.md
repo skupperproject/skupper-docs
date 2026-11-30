@@ -64,6 +64,41 @@ There are many options to consider when creating connectors using YAML, see [Con
    > By default, the routing key name is set to the name of the connector.
    > If you want to use a custom routing key, set `spec.routingKey` to your custom value.
 
+<!-- Connector health checks -->
+<a id="kube-connector-health-check"></a>
+## Enable health checks for host-based connectors
+<!--CONCEPT-->
+
+Connectors that use `spec.host` to target a fixed endpoint are not removed from the router by default when that endpoint becomes unreachable. This prevents traffic from failing over to other connectors that share the same routing key.
+
+Enable the opt-in health check to have the router automatically withdraw an unreachable connector and reinstate it when the target recovers:
+
+```yaml
+apiVersion: skupper.io/v2alpha1
+kind: Connector
+metadata:
+  name: backend
+  namespace: east
+spec:
+  routingKey: backend
+  host: 192.0.2.10
+  port: 8080
+  settings:
+    enable-health-check: "true"
+```
+
+Skupper probes the target by attempting a TCP connection every 5 seconds. The `health-check-interval` setting controls the per-probe timeout (default: `2s`, maximum: `4s`):
+
+```yaml
+  settings:
+    enable-health-check: "true"
+    health-check-interval: 3s
+```
+
+When the target is unreachable the connector status shows an error and traffic fails over to other connectors with the same routing key. The connector is reinstated automatically when the target recovers.
+
+> **NOTE:** Health checks are only for `spec.host` connectors. On Kubernetes, `spec.selector` connectors use pod discovery instead.
+
 <!-- Creating a listener on Kubernetes using YAML -->
 <a id="kube-creating-listener-yaml"></a>
 ## Create a Kubernetes listener using YAML

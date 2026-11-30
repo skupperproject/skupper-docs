@@ -223,7 +223,111 @@ This procedure applies to both Kubernetes and local system sites.
 
 - [Checking sites](#checking-sites)
 - [Checking links](#checking-links)
+- [Check certificate expiry](#debug-cert-expiry)
+- [Inspect and clean up stale TCP connections](#debug-connections)
 - [Troubleshooting the Dynamic System Controller](#dynamic-system-controller)
+
+<a id="debug-cert-expiry"></a>
+## Check certificate expiry
+<!--PROCEDURE-->
+
+Use `skupper debug cert-inspect` to decode and display X.509 certificates managed by Skupper, including their validity periods, so you can identify expired or soon-to-expire certificates before they cause connection failures.
+
+**Procedure**
+
+1. List all certificates in the namespace with their validity periods:
+
+   ```bash
+   skupper debug cert-inspect
+   ```
+
+   Review the `Not Before` and `Not After` fields in the output to find certificates that have expired or are close to expiry.
+
+2. Inspect a specific certificate by name for full details:
+
+   ```bash
+   skupper debug cert-inspect skupper-local-server
+   ```
+
+   The output includes the subject, issuer, SANs, and validity period.
+
+3. To inspect a certificate file directly (for example, from a `skupper debug dump` archive):
+
+   ```bash
+   skupper debug cert-inspect --file /path/to/tls.crt
+   ```
+
+4. To get the output in a structured format for scripting:
+
+   ```bash
+   skupper debug cert-inspect -o yaml
+   skupper debug cert-inspect skupper-local-server -o json
+   ```
+
+**Additional resources**
+
+- [Creating a Skupper debug tar file](#debug-dump)
+
+<a id="debug-connections"></a>
+## Inspect and clean up stale TCP connections
+<!--PROCEDURE-->
+
+Use `skupper debug conn` to inspect live TCP connections through the router and identify or close connections that are idle or stuck.
+
+**Procedure**
+
+1. Check whether any router ports carry an unexpectedly high number of connections:
+
+   ```bash
+   skupper debug conn --list-ports
+   ```
+
+   The output shows each port with its inbound and outbound connection counts and the correlated routing key and resource. Counts that are much higher than expected may indicate leaked or stale connections.
+
+   > **NOTE:** On Kubernetes, the port shown is the router-internal allocated port (such as `1024`), not the `spec.port` value from the Listener resource.
+
+2. List active connections to look for large idle times:
+
+   ```bash
+   skupper debug conn
+   ```
+
+   Each row shows the TCP state, idle time in seconds, routing key, and correlated resource name. Connections with idle times significantly above normal traffic patterns may be orphaned.
+
+   To narrow the output, filter by routing key, TCP state, or resource kind:
+
+   ```bash
+   skupper debug conn --routing-key backend:8080
+   skupper debug conn --state FIN-WAIT-2
+   skupper debug conn --kind listener,connector
+   ```
+
+3. Close idle connections that exceed the idle threshold:
+
+   > **WARNING:** `--execute` closes matching connections immediately. Each closed connection also closes the other leg of its flow on the connector's port. Run the command without `--execute` first to review what will be closed.
+
+   ```bash
+   skupper debug conn --idle-threshold 3600 --execute
+   ```
+
+   To target a specific port or routing key:
+
+   ```bash
+   skupper debug conn --port 1024 --idle-threshold 14400 --execute
+   skupper debug conn --routing-key backend:8080 --idle-threshold 7200 --execute
+   ```
+
+   To get machine-readable output for scripting:
+
+   ```bash
+   skupper debug conn --output json
+   skupper debug conn --list-ports --output json
+   ```
+
+**Additional resources**
+
+- [Creating a Skupper debug tar file](#debug-dump)
+- [Checking sites](#checking-sites)
 
 <a id="dynamic-system-controller"></a>
 ## Troubleshoot the Dynamic System Controller
