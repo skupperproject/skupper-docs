@@ -202,6 +202,27 @@ To support this, Skupper allows you create a bundle as a `.tar.gz` archive or a 
    ```bash
     skupper system generate-bundle --type shell-script remote-site
    ```
+
+   **Link access in bundles:** If the site was created with `--enable-link-access`, the bundle automatically includes a `RouterAccess` using ports 55671 (inter-router) and 45671 (edge) with loopback SANs (`127.0.0.1`, `localhost`). A warning is printed when this happens. This default is sufficient for local testing, but if other sites must reach this site via an external hostname or IP address, provide an explicit `RouterAccess` YAML in an input directory and pass it with `--input`:
+   ```yaml
+   apiVersion: skupper.io/v2alpha1
+   kind: RouterAccess
+   metadata:
+     name: remote-site-access
+   spec:
+     roles:
+       - name: inter-router
+         port: 55671
+       - name: edge
+         port: 45671
+     subjectAlternativeNames:
+       - my-host.example.com
+       - 203.0.113.10
+   ```
+   ```bash
+    skupper system generate-bundle --input ./bundle-input remote-site
+   ```
+
    The output shows the location of the generated bundle, for example:
    ```text
    Site "remote-site" has been created (as a distributable bundle)
