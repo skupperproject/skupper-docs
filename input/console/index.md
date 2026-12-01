@@ -129,10 +129,10 @@ Install the Network Observer on a Docker or Podman site using the Skupper CLI.
 1. Install Prometheus for the Network Observer:
 
    ```bash
-   skupper system prometheus -n <namespace>
+   skupper system prometheus
    ```
 
-   Replace `<namespace>` with the namespace of your Skupper site (default: `default`).
+   Prometheus is installed once and shared across all sites.
 
 2. Install the Network Observer:
 
@@ -146,12 +146,21 @@ Install the Network Observer on a Docker or Podman site using the Skupper CLI.
    http://localhost:8080
    ```
 
+   If you install a network observer for multiple sites, each instance is accessible on a different port.
+
 **Uninstall**
 
 To remove the Network Observer and Prometheus from a local system, uninstall the system controller:
 
 ```bash
 skupper system uninstall -n <namespace>
+```
+
+To remove only the Network Observer and Prometheus without uninstalling the full system controller, uninstall each component individually. Uninstall the network observer for each site first, then uninstall Prometheus last:
+
+```bash
+skupper system network-observer --uninstall -n <namespace>
+skupper system prometheus --uninstall
 ```
 
 <a id="console-advanced"></a>
